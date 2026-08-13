@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance and Expense Management Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-text">
+      <span class="eyebrow">Statement Overview</span>
+      <h1>Finance Dashboard</h1>
+    </div>
+    <button id="themeToggleBtn" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+  </header>
+
+  <!-- ===== SUMMARY CARDS ===== -->
+  <section class="summary-cards">
+    <div class="card income-card">
+      <span class="card-tick">↓</span>
+      <h3>Total Income</h3>
+      <p id="totalIncome" class="amount-mono">Rs. 0.00</p>
+    </div>
+    <div class="card expense-card">
+      <span class="card-tick">↑</span>
+      <h3>Total Expenses</h3>
+      <p id="totalExpenses" class="amount-mono">Rs. 0.00</p>
+    </div>
+    <div class="card balance-card">
+      <span class="card-tick">=</span>
+      <h3>Current Balance</h3>
+      <p id="currentBalance" class="amount-mono">Rs. 0.00</p>
+    </div>
+    <div class="card monthly-card">
+      <span class="card-tick">◷</span>
+      <h3>This Month</h3>
+      <p id="monthlySpending" class="amount-mono">Rs. 0.00</p>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORY BREAKDOWN ===== -->
+  <section class="category-breakdown">
+    <h2>Spending by Category</h2>
+    <div class="category-breakdown-content">
+      <div class="chart-container">
+        <canvas id="categoryChart"></canvas>
+      </div>
+      <div id="categoryList" class="category-list">
+        <!-- category totals injected here by JS, e.g. Food: Rs. 120 -->
+      </div>
+    </div>
+    <p id="categoryEmptyState" class="empty-state" hidden>No expenses to categorize yet.</p>
+  </section>
+
+  <!-- ===== CONTROLS: search / filter / sort / add ===== -->
+  <section class="controls">
+    <input type="text" id="searchInput" placeholder="Search transactions...">
+
+    <select id="filterType">
+      <option value="all">All Types</option>
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+
+    <select id="filterCategory">
+      <option value="all">All Categories</option>
+      <!-- categories populated dynamically -->
+    </select>
+
+    <select id="sortBy">
+      <option value="date-desc">Date (Newest)</option>
+      <option value="date-asc">Date (Oldest)</option>
+      <option value="amount-desc">Amount (High to Low)</option>
+      <option value="amount-asc">Amount (Low to High)</option>
+    </select>
+
+    <button id="addTransactionBtn">+ Add Transaction</button>
+  </section>
+
+  <!-- ===== TRANSACTIONS LIST ===== -->
+  <section class="transactions-section">
+    <h2>Recent Transactions</h2>
+    <div id="transactionsList" class="transactions-list">
+      <!--
+        Transaction items injected here by JS. Each item will include
+        its own Edit and Delete buttons, e.g.:
+
+        <div class="transaction-item" data-id="...">
+          <span>Title</span>
+          <span>Category</span>
+          <span>Amount</span>
+          <span>Date</span>
+          <button class="edit-btn">Edit</button>
+          <button class="delete-btn">Delete</button>
+        </div>
+      -->
+    </div>
+    <p id="emptyState" class="empty-state" hidden>No transactions yet. Add your first one!</p>
+  </section>
+
+  <!-- ===== ADD/EDIT MODAL ===== -->
+  <div id="transactionModal" class="modal" hidden>
+    <div class="modal-content">
+      <span id="closeModalBtn" class="close-btn">&times;</span>
+      <h2 id="modalTitle">Add Transaction</h2>
+
+      <form id="transactionForm">
+        <input type="hidden" id="transactionId">
+
+        <label for="typeInput">Type</label>
+        <select id="typeInput" required>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+
+        <label for="titleInput">Title</label>
+        <input type="text" id="titleInput" placeholder="e.g. Groceries" required>
+        <span class="error-msg" id="titleError"></span>
+
+        <label for="amountInput">Amount</label>
+        <input type="number" id="amountInput" placeholder="0.00" step="0.01" required>
+        <span class="error-msg" id="amountError"></span>
+
+        <label for="categoryInput">Category</label>
+        <select id="categoryInput" required>
+          <option value="food">Food</option>
+          <option value="transport">Transport</option>
+          <option value="bills">Bills</option>
+          <option value="entertainment">Entertainment</option>
+          <option value="salary">Salary</option>
+          <option value="other">Other</option>
+        </select>
+
+        <label for="dateInput">Date</label>
+        <input type="date" id="dateInput" required>
+
+        <button type="submit">Save Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== CURRENCY CONVERTER ===== -->
+  <section class="currency-converter">
+    <h2>Currency Converter</h2>
+    <input type="number" id="convertAmount" placeholder="Amount">
+
+    <div class="currency-row">
+      <div class="currency-select-group">
+        <img id="fromFlag" class="currency-flag" alt="">
+        <select id="fromCurrency"></select>
+      </div>
+
+      <span class="convert-arrow">→</span>
+
+      <div class="currency-select-group">
+        <img id="toFlag" class="currency-flag" alt="">
+        <select id="toCurrency"></select>
+      </div>
+    </div>
+
+    <button id="convertBtn">Convert</button>
+    <p id="conversionLoading" hidden>Converting...</p>
+    <p id="conversionResult"></p>
+    <p id="conversionError" class="error-msg"></p>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
