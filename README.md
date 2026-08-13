@@ -53,8 +53,8 @@ A personal finance and expense management dashboard built with vanilla HTML, CSS
 No build step required — this is a static site.
 
 ```bash
-git clone https://github.com/<your-username>/finance-dashboard.git
-cd finance-dashboard
+git clone https://github.com/<your-username>/personal-finance-and-expense-management-dashboard.git
+cd personal-finance-and-expense-management-dashboard
 ```
 
 Then just open `index.html` in your browser, or serve it locally:
