@@ -2,7 +2,7 @@
 
 A personal finance and expense management dashboard built with vanilla HTML, CSS, and JavaScript. Track income and expenses, visualize spending by category, and convert between currencies using a live exchange-rate API — all with zero frameworks or build tools.
 
-**Live demo:** [add your Vercel URL here after deploying]
+**Live demo:** https://personal-finance-and-expense-manage.vercel.app/
 
 ![Finance Dashboard screenshot](./screenshot.png)
 ![alt text](<Screenshot 2026-08-13 123655.png>)
